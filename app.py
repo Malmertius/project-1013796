@@ -1,10 +1,18 @@
 from flask import Flask, render_template
+from helpers import get_db
 
 app = Flask(__name__)
 
 @app.route("/")
 def index():
     return "Hello!"
+
+@app.route("/products")
+def products():
+    db = get_db()
+    rows = db.execute("SELECT * FROM products").fetchall()
+    db.close()
+    return render_template("products.html", products=rows)
 
 @app.route("/movies")
 def movies():
