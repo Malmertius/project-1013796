@@ -5,7 +5,10 @@ app = Flask(__name__)
 
 @app.route("/")
 def index():
-    return "Hello!"
+    db = get_db()
+    count = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+    db.close()
+    return render_template("home.html", product_count=count)
 
 @app.route("/products")
 def products():
@@ -13,12 +16,3 @@ def products():
     rows = db.execute("SELECT * FROM products").fetchall()
     db.close()
     return render_template("products.html", products=rows)
-
-@app.route("/movies")
-def movies():
-    names = ["Alien", "Up", "Heat"]
-    return render_template("index.html", movies=names)
-
-@app.route("/about")
-def about():
-    return "This is the about page."
