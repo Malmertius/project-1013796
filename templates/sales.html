@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block title %}Sales{% endblock %}
+
+{% block content %}
+<h1>Sales</h1>
+<table>
+  <tr>
+    <th>Product</th>
+    <th>Quantity</th>
+    <th>Price</th>
+    <th>Date</th>
+    <th>Total</th>
+  </tr>
+  {% for sale in sales %}
+  <tr>
+    <td>{{ sale['product_name'] }}</td>
+    <td>{{ sale['quantity'] }}</td>
+    <td>{{ sale['sale_price'] }}</td>
+    <td>{{ sale['sale_date'] }}</td>
+    <td>{{ sale['quantity'] * sale['sale_price'] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

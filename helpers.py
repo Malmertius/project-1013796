@@ -32,10 +32,17 @@ def check_product(name, price_text, stock_text, supplier_id):
         return "Stock must be a whole number."
     if stock < 0:
         return "Stock must be a non-negative number."
-    try:
-        stock = math.isfinite(stock)
-    except (ValueError, TypeError):
-        return "Stock must be a finite number."
     if not supplier_id:
         return "Supplier is required."
+    return None
+
+def check_sale(product_id, quantity_text):
+    if not product_id:
+        return "Please choose a product."
+    try:
+        quantity = int(quantity_text)
+    except ValueError:
+        return "Quantity must be a whole number."
+    if quantity <= 0:
+        return "Quantity must be at least 1."
     return None

@@ -1,6 +1,6 @@
-from flask import Flask, render_template
-from helpers import check_product, get_db
+from helpers import check_sale, check_product, get_db
 from flask import Flask, render_template, request, redirect, url_for, abort
+from datetime import date
 
 app = Flask(__name__)
 
@@ -87,3 +87,47 @@ def edit_product(product_id):
     
     db.close()
     return render_template("edit_product.html", product=product, suppliers=suppliers)
+
+@app.route("/sales/add", methods=["GET", "POST"])
+def add_sale():
+    db = get_db()
+    products = db.execute("SELECT * FROM products").fetchall()
+
+    if request.method == "POST":
+        product_id = request.form.get("product_id", "")
+        quantity_text = request.form.get("quantity", "")
+
+        error = check_sale(product_id, quantity_text)
+        if error:
+            db.close()
+            return render_template("add_sale.html", error=error, products=products)
+
+        product = db.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
+        if product is None:
+            db.close()
+            return render_template("add_sale.html", error="Please choose a valid product.", products=products)
+
+        row = db.execute("""SELECT products.starting_stock - COALESCE(SUM(sales.quantity), 0) AS remaining FROM products LEFT JOIN sales ON sales.product_id = products.id WHERE products.id = ? GROUP BY products.id """, (product["id"],)).fetchone() 
+        if int(quantity_text) > row["remaining"]:
+            db.close()
+            return render_template("add_sale.html", error=f"Only {row['remaining']} left in stock.", products=products)
+
+        db.execute( "INSERT INTO sales (product_id, sale_price, sale_date, quantity) VALUES (?, ?, ?, ?)", (product["id"], product["price"], date.today().isoformat(), int(quantity_text)))
+        db.commit()
+        db.close()
+        return redirect(url_for("sales"))
+
+    db.close()
+    return render_template("add_sale.html", products=products)
+
+@app.route("/sales")
+def sales():
+    db = get_db()
+    rows = db.execute("""
+        SELECT sales.id, products.product_name, sales.quantity, sales.sale_price, sales.sale_date
+        FROM sales
+        JOIN products ON sales.product_id = products.id
+        ORDER BY sales.sale_date DESC
+    """).fetchall()
+    db.close()
+    return render_template("sales.html", sales=rows)

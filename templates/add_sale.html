@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}Record sale{% endblock %}
+
+{% block content %}
+<h1>Record a sale</h1>
+{% if error %}
+  <p>{{ error }}</p>
+{% endif %}
+<form method="post">
+  <label for="product">Product</label>
+  <select name="product_id" id="product" required>
+    <option value="" disabled selected>-- Choose a product --</option>
+    {% for product in products %}
+      <option value="{{ product['product_name'] }}">{{ product['product_name'] }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="quantity">Quantity</label>
+  <input type="number" id="quantity" name="quantity" min="1" step="1" required>
+
+  <button type="submit">Save</button>
+</form>
+{% endblock %}
