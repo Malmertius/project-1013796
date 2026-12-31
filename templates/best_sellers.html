@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block title %}Best sellers{% endblock %}
+
+{% block content %}
+<h1>Best-selling products</h1>
+<table>
+  <tr>
+    <th>Rank</th>
+    <th>Product</th>
+    <th>Units sold</th>
+  </tr>
+  {% for name, total in ranked %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ name }}</td>
+    <td>{{ total }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

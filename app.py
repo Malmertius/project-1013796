@@ -1,4 +1,4 @@
-from helpers import check_sale, check_product, get_db
+from helpers import check_sale, check_product, get_db, rank_by_sales
 from flask import Flask, render_template, request, redirect, url_for, abort
 from datetime import date
 
@@ -131,3 +131,21 @@ def sales():
     """).fetchall()
     db.close()
     return render_template("sales.html", sales=rows)
+
+@app.route("/best-sellers")
+def best_sellers():
+    db = get_db()
+    rows = db.execute("""
+        SELECT products.product_name, SUM(sales.quantity)
+        FROM sales
+        JOIN products ON sales.product_id = products.id
+        GROUP BY products.id
+    """).fetchall()
+    db.close()
+
+    items = []
+    for row in rows:
+        items.append((row[0], row[1]))
+
+    ranked = rank_by_sales(items)
+    return render_template("best_sellers.html", ranked=ranked)
