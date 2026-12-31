@@ -4,14 +4,14 @@
 {% block content %}
 <h1>Record a sale</h1>
 {% if error %}
-  <p>{{ error }}</p>
+  <p class="error">{{ error }}</p>
 {% endif %}
 <form method="post">
   <label for="product">Product</label>
   <select name="product_id" id="product" required>
     <option value="" disabled selected>-- Choose a product --</option>
     {% for product in products %}
-      <option value="{{ product['product_name'] }}">{{ product['product_name'] }}</option>
+      <option value="{{ product['id'] }}">{{ product['product_name'] }}</option>
     {% endfor %}
   </select>
 

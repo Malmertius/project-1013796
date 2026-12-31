@@ -7,6 +7,7 @@
 
 <input type="search" id="search" placeholder="Search products...">
 
+<div class="table-wrap">
 <table>
   <thead>
     <th>Name</th>
@@ -24,13 +25,14 @@
       <a href="{{ url_for('edit_product', product_id=product['id']) }}">Edit</a>
       <form method="post" action="{{ url_for('delete_product', product_id=product['id']) }}"
           onsubmit="return confirm('Delete this product and all its sales?');">
-        <button type="submit">Delete</button>
+        <button type="submit" class="delete">Delete</button>
       </form>
     </td>
   </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 
 <script src="{{ url_for('static', filename='search.js') }}"></script>
 {% endblock %}
